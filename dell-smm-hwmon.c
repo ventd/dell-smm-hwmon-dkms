@@ -116,7 +116,7 @@ MODULE_AUTHOR("Massimo Dal Zotto <dz@debian.org>");
 MODULE_AUTHOR("Pali Rohár <pali@kernel.org>");
 MODULE_DESCRIPTION("Dell laptop SMM BIOS hwmon driver");
 MODULE_LICENSE("GPL");
-MODULE_VERSION("7.0.0-ventd.2");
+MODULE_VERSION("7.0.0-ventd.3");
 MODULE_ALIAS("i8k");
 
 static bool force;
