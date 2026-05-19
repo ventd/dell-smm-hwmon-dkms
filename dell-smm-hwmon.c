@@ -1091,9 +1091,19 @@ static int dell_smm_write(struct device *dev, enum hwmon_sensor_types type, u32 
 				 * that the device does not overheat until the userspace fan control
 				 * software takes over. Because of this we set the fan speed to
 				 * i8k_fan_max when disabling automatic fan control.
+				 *
+				 * On machines not in i8k_whitelist_fan_control (auto_fan == 0)
+				 * SMM SET_FAN with speed=I8K_FAN_AUTO is rejected by BIOS with
+				 * an unchanged-eax response, which dell_smm_call() translates
+				 * to -EINVAL. That made pwm_enable=2 (auto restore) fail
+				 * spuriously on every such Dell — including the watchdog-
+				 * driven restore daemons issue on userspace exit. Fall back
+				 * to setting the fan at i8k_fan_max instead: it's the safe
+				 * overheat-avoid value, and on these Latitudes the BIOS
+				 * resumes thermal control once the manual override times out.
 				 */
 				if (enable)
-					err = i8k_set_fan(data, channel, I8K_FAN_AUTO);
+					err = i8k_set_fan(data, channel, data->i8k_fan_max);
 				else
 					err = i8k_set_fan(data, channel, data->i8k_fan_max);
 			}
