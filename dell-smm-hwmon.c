@@ -347,7 +347,21 @@ static int dell_smm_call(const struct dell_smm_ops *ops, struct smm_regs *regs)
 	if (ret < 0)
 		return ret;
 
-	if ((regs->eax & 0xffff) == 0xffff || regs->eax == eax)
+	/*
+	 * Distinguish the two SMM-rejected states so callers can react:
+	 *   - eax unchanged ⇒ BIOS did not implement this function code
+	 *     ⇒ -EOPNOTSUPP (caller may try a different op or fall back)
+	 *   - low-word 0xffff ⇒ function exists but rejected the arguments
+	 *     ⇒ -EINVAL (caller passed something the BIOS will never accept)
+	 * Upstream collapses both to -EINVAL which forces every caller to
+	 * treat "unimplemented" the same as "bad arg" — making graceful
+	 * fallback (e.g. SET_FAN(speed=AUTO) on machines without an auto
+	 * fan-control opcode) impossible to express.
+	 */
+	if (regs->eax == eax)
+		return -EOPNOTSUPP;
+
+	if ((regs->eax & 0xffff) == 0xffff)
 		return -EINVAL;
 
 	return 0;
