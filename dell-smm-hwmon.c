@@ -1071,17 +1071,19 @@ static int dell_smm_write(struct device *dev, enum hwmon_sensor_types type, u32 
 			mutex_lock(&data->i8k_mutex);
 			if (auto_fan) {
 				err = i8k_enable_fan_auto_mode(data, enable);
+			} else if (enable) {
+				err = i8k_set_fan(data, channel, I8K_FAN_AUTO);
 			} else {
 				/*
-				 * When putting the fan into manual control mode we have to ensure
-				 * that the device does not overheat until the userspace fan control
-				 * software takes over. Because of this we set the fan speed to
-				 * i8k_fan_max when disabling automatic fan control.
+				 * Manual-mode entry is a no-op at the SMM layer: the
+				 * caller is expected to write pwm[N]_input immediately
+				 * after, and the historical "slam to i8k_fan_max" guard
+				 * caused an audible fan spike on every transition for
+				 * daemons (e.g. ventd) that do exactly that. If no
+				 * pwm_input write follows, the fan keeps its previous
+				 * BIOS-driven speed, which is the safe state.
 				 */
-				if (enable)
-					err = i8k_set_fan(data, channel, I8K_FAN_AUTO);
-				else
-					err = i8k_set_fan(data, channel, data->i8k_fan_max);
+				err = 0;
 			}
 			mutex_unlock(&data->i8k_mutex);
 
