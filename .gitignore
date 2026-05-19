@@ -1,0 +1,12 @@
+*.o
+*.ko
+*.mod
+*.mod.c
+*.mod.o
+*.cmd
+*.symvers
+*.order
+.tmp_versions/
+.module-common.o
+dkms/
+[0-9]*.[0-9]*.[0-9]*-*/
