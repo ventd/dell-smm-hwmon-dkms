@@ -378,7 +378,7 @@ static int i8k_get_fan_status(const struct dell_smm_data *data, u8 fan)
 	};
 
 	if (disallow_fan_support)
-		return -EINVAL;
+		return -EOPNOTSUPP;
 
 	return dell_smm_call(data->ops, &regs) ? : regs.eax & 0xff;
 }
@@ -394,7 +394,7 @@ static int i8k_get_fan_speed(const struct dell_smm_data *data, u8 fan)
 	};
 
 	if (disallow_fan_support)
-		return -EINVAL;
+		return -EOPNOTSUPP;
 
 	return dell_smm_call(data->ops, &regs) ? : (regs.eax & 0xffff) * data->i8k_fan_mult;
 }
@@ -410,7 +410,7 @@ static int _i8k_get_fan_type(const struct dell_smm_data *data, u8 fan)
 	};
 
 	if (disallow_fan_support || disallow_fan_type_call)
-		return -EINVAL;
+		return -EOPNOTSUPP;
 
 	return dell_smm_call(data->ops, &regs) ? : regs.eax & 0xff;
 }
@@ -435,7 +435,7 @@ static int i8k_get_fan_nominal_speed(const struct dell_smm_data *data, u8 fan, i
 	};
 
 	if (disallow_fan_support)
-		return -EINVAL;
+		return -EOPNOTSUPP;
 
 	return dell_smm_call(data->ops, &regs) ? : (regs.eax & 0xffff);
 }
@@ -448,7 +448,7 @@ static int i8k_enable_fan_auto_mode(const struct dell_smm_data *data, bool enabl
 	struct smm_regs regs = { };
 
 	if (disallow_fan_support)
-		return -EINVAL;
+		return -EOPNOTSUPP;
 
 	regs.eax = enable ? auto_fan : manual_fan;
 	return dell_smm_call(data->ops, &regs);
@@ -462,7 +462,7 @@ static int i8k_set_fan(const struct dell_smm_data *data, u8 fan, int speed)
 	struct smm_regs regs = { .eax = I8K_SMM_SET_FAN, };
 
 	if (disallow_fan_support)
-		return -EINVAL;
+		return -EOPNOTSUPP;
 
 	regs.ebx = fan | (speed << 8);
 
