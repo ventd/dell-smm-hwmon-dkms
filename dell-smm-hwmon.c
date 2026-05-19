@@ -870,12 +870,17 @@ static umode_t dell_smm_is_visible(const void *drvdata, enum hwmon_sensor_types 
 					return 0;
 
 				/*
-				 * There is no command for retrieve the current status
-				 * from BIOS, and userspace/firmware itself can change
-				 * it.
-				 * Thus we can only provide write-only access for now.
+				 * Read-side: dell_smm_read() infers pwm_enable from
+				 * i8k_get_fan_status() — fan state == I8K_FAN_AUTO
+				 * maps to pwm_enable=2, anything else to 1. This is
+				 * adequate state introspection for daemons (e.g.
+				 * ventd's crash-recovery watchdog reading the prior
+				 * mode on startup); upstream restricted to 0200
+				 * because there is no direct SMM op for "current
+				 * manual/auto mode", but inferring from fan state is
+				 * accurate enough.
 				 */
-				return 0200;
+				return 0644;
 			}
 
 			if (data->fan[channel] && data->i8k_fan_max < I8K_FAN_AUTO)
